@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星测世界</title>
+	<link rel="icon" href="https://img.cdn1.vip/i/68cd1e2c94567_1758273068.png" type="image/x-icon">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', 'Arial Rounded MT Bold', sans-serif;
+        }
+        #resultModal {
+			animation: modalAppear 0.3s ease-out;
+		}
+
+		@keyframes modalAppear {
+			0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+			100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+		}
+
+		#resultModal h3 {
+			color: #333;
+			font-size: 24px;
+			margin-bottom: 15px;
+		}
+
+		#resultModal p {
+			font-size: 16px;
+			color: #555;
+			line-height: 1.5;
+		}
+        body {
+            overflow: hidden;
+            background: linear-gradient(to bottom, #87CEEB, #98FB98);
+        }
+        
+        #gameContainer {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        #ui {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        #score {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        #level {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+        
+        #timer {
+            font-size: 20px;
+        }
+        
+        #startScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            color: white;
+        }
+        
+        #startScreen h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #FFD700;
+            text-shadow: 3px 3px 0 #FF69B4;
+        }
+        
+        #startScreen p {
+            font-size: 24px;
+            margin-bottom: 30px;
+            text-align: center;
+            max-width: 600px;
+        }
+        
+        #startButton {
+            padding: 15px 40px;
+            font-size: 24px;
+            background: #FF69B4;
+            border: none;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 0 #FF1493;
+        }
+        
+        #startButton:hover {
+            background: #FF1493;
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 #C71585;
+        }
+        
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        #controls h3 {
+            margin-bottom: 10px;
+            color: #FFD700;
+        }
+        
+        #gameOverScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            color: white;
+        }
+        
+        #gameOverScreen h2 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #FFD700;
+        }
+        
+        #finalScore {
+            font-size: 36px;
+            margin-bottom: 30px;
+        }
+        
+        #restartButton {
+            padding: 15px 40px;
+            font-size: 24px;
+            background: #4CAF50;
+            border: none;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 0 #388E3C;
+        }
+        
+        #restartButton:hover {
+            background: #388E3C;
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 #2E7D32;
+        }
+        
+        #miniMap {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 200px;
+            height: 200px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            z-index: 100;
+            border: 2px solid white;
+        }
+        
+        #coordinates {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 18px;
+        }
+        
+        #mobileControls {
+            position: absolute;
+            bottom: 100px;
+            right: 20px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .mobile-btn {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            color: #333;
+            user-select: none;
+            touch-action: manipulation;
+        }
+        
+        .mobile-row {
+            display: flex;
+            gap: 60px;
+        }
+        
+        #questionModal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 500px;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            z-index: 300;
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        #questionModal h3 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        #questionText {
+            font-size: 18px;
+            color: #555;
+            margin-bottom: 20px;
+        }
+        
+        .option {
+            padding: 12px 15px;
+            background: #f0f0f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 10px;
+        }
+        
+        .option:hover {
+            background: #e0e0e0;
+        }
+        
+        .option.selected {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        #submitAnswer {
+            padding: 12px 20px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        #submitAnswer:hover {
+            background: #1976D2;
+        }
+        
+        #levelUpEffect {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            color: #FFD700;
+            text-shadow: 0 0 10px #FF9800;
+            z-index: 250;
+            display: none;
+            animation: levelUp 2s ease-out;
+        }
+        
+        @keyframes levelUp {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+        }
+        
+        @media (max-width: 768px) {
+            #mobileControls {
+                display: flex;
+            }
+            
+            #questionModal {
+                width: 90%;
+                max-width: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <div id="ui">
+            <div id="score">收集星星: 0</div>
+            <div id="level">等级: 1</div>
+            <!--<div id="timer">时间: 60</div>-->
+        </div>
+        
+        <canvas id="miniMap"></canvas>
+        
+        <div id="coordinates">位置: (0, 0)</div>
+        
+        <div id="mobileControls">
+            <div class="mobile-row">
+                <div class="mobile-btn" id="forwardBtn">↑</div>
+            </div>
+            <div class="mobile-row">
+                <div class="mobile-btn" id="leftBtn">←</div>
+                <div class="mobile-btn" id="backBtn">↓</div>
+                <div class="mobile-btn" id="rightBtn">→</div>
+            </div>
+        </div>
+        
+        <div id="startScreen">
+            <h1>星测世界</h1>
+            <p>驾驶你的可爱赛车，在大世界中自由探索并收集星星回答问题！使用方向键控制赛车，尽可能收集更多星星！</p>
+            <button id="startButton">开始游戏</button>
+        </div>
+        
+        <div id="gameOverScreen">
+            <h2>游戏结束！</h2>
+            <div id="finalScore">你的得分: 0</div>
+            <button id="restartButton">再玩一次</button>
+        </div>
+        
+        <div id="questionModal">
+            <h3>回答问题</h3>
+            <div id="questionText"></div>
+            <div id="optionsContainer"></div>
+            <button id="submitAnswer">提交答案</button>
+        </div>
+        
+        <div id="levelUpEffect">等级提升！</div>
+        
+        <div id="controls">
+            <h3>控制说明</h3>
+            <p>↑ 前进 | ↓ 后退 | ← → 转向 | 空格键 加速</p>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // 游戏变量
+        let scene, camera, renderer, car;
+        let stars = [];
+        let trees = [];
+        let clouds = [];
+        let score = 0;
+        let level = 1;
+        let starsCollected = 0;
+        let timeLeft = 60;
+        let gameStarted = false;
+        let gameOver = false;
+        let clock = new THREE.Clock();
+        let currentQuestion = null;
+        let selectedOption = null;
+        
+        // 赛车控制变量
+        const carState = {
+            forward: false,
+            backward: false,
+            left: false,
+            right: false,
+            boost: false
+        };
+        
+        // 世界参数
+        const WORLD_SIZE = 500;
+        
+        // 题库
+        const questionBank = [
+			{
+				question: "下列关于我国古代文化常识的表述，正确的是：",
+				options: [
+					"古人常用“阴”“阳”表示方位，山南水北称为“阳”，山北水南称为“阴”",
+					"“河”一般专指黄河，“关”一般专指函谷关，“江”一般专指长江",
+					"以上都正确",
+					"以上都不正确"
+				],
+				correct: 2,
+				explanation: "A选项，古人以山南水北为阳，山北水南为阴，如洛阳在洛水之北，华阴在华山之北等，该表述正确；B选项，河常指黄河，关常指函谷关，江常指长江，说法也正确，所以选C。[citation:3]"
+			},
+			{
+				question: "以下节气按时间顺序排列正确的是：",
+				options: [
+					"立春、惊蛰、雨水、春分",
+					"小暑、大暑、处暑、立秋",
+					"白露、秋分、寒露、霜降",
+					"立冬、小雪、大雪、冬至"
+				],
+				correct: 2,
+				explanation: "二十四节气顺序为：立春、雨水、惊蛰、春分、清明、谷雨、立夏、小满、芒种、夏至、小暑、大暑、立秋、处暑、白露、秋分、寒露、霜降、立冬、小雪、大雪、冬至、小寒、大寒。C选项顺序正确。[citation:3]"
+			},
+			{
+				question: "下列关于文学常识的表述，错误的是：",
+				options: [
+					"《诗经》是我国最早的一部诗歌总集，收录了从西周初年到春秋中叶的诗歌305篇",
+					"莫泊桑是法国作家，被称为短篇小说巨匠，代表作品有《项链》《羊脂球》等",
+					"《社戏》出自鲁迅的小说集《彷徨》",
+					"“一门父子三词客”指的是苏洵、苏轼、苏辙三父子"
+				],
+				correct: 2,
+				explanation: "《社戏》出自鲁迅的小说集《呐喊》，不是《彷徨》。[citation:3]"
+			},
+			{
+				question: "已知数列的递推关系为k_n=k_(n-1)*4，且k_1=1，求k_3的值。",
+				options: ["4", "8", "16", "64"],
+				correct: 2,
+				explanation: "k_2=k_1*4=1*4=4，k_3=k_2*4=4*4=16。[citation:4]"
+			},
+			{
+				question: "2020年11月24日，我国于中国文昌航天发射场使用长征五号运载火箭发射（    ）探测器，开启我国首次地外天体采样返月之旅。",
+				options: ["嫦娥2号", "嫦娥5号", "天宫2号", "天宫4号"],
+				correct: 1,
+				explanation: "2020年11月24日，我国使用长征五号运载火箭发射了嫦娥五号探测器，开启了我国首次地外天体采样返月之旅。[citation:4]"
+			},
+			{
+				question: "我国要坚持以人民为中心的发展思想，在高质量发展中促进共同富裕。下列对我国共同富裕的理解正确的是：",
+				options: [
+					"全体人民共同富裕是一个总体概念",
+					"共同富裕是人民群众的物质生活富裕", 
+					"共同富裕主要通过第三次分配来实现",
+					"共同富裕的目标将在2035年基本实现"
+				],
+				correct: 0,
+				explanation: "我国坚持以人民为中心促进共同富裕，全体人民共同富裕是总体概念。[citation:4]"
+			},
+			{
+				question: "行政控制过程的最后环节，同时也是最为关键的环节是（）。",
+				options: ["确定控制程度", "纠正偏差", "权衡结果", "行政决策"],
+				correct: 1,
+				explanation: "行政控制过程主要包括确定标准、衡量绩效、纠正偏差三个环节。纠正偏差是行政控制过程的最后环节，也是最为关键的环节。[citation:4]"
+			},
+			{
+				question: "我国现有的淡水资源总量在世界上位居（）。",
+				options: ["第1位", "第3位", "第6位", "第10位"],
+				correct: 2,
+				explanation: "我国现有的淡水资源总量为28000亿立方米，占全球水资源的6%，居世界第6位。[citation:4]"
+			},
+			{
+				question: "我们想问题、作决策、办事情，首先要考虑人口基数问题，考虑我国城乡区域发展水平差异大等实际，既不能________，也不能因循守旧，要保持历史耐心，坚持稳中求进、循序渐进、持续推进。",
+				options: ["好高骛远", "一厢情愿", "朝令夕改", "寅吃卯粮"],
+				correct: 0,
+				explanation: "根据语境，此处应填入与'因循守旧'相反且表示不切实际、目标过高的词语，'好高骛远'最符合文意。[citation:7]"
+			},
+			{
+				question: "某工厂生产一批零件，原计划每天生产100个，15天完成任务。实际每天生产的零件数比原计划多20%，实际需要多少天完成任务？",
+				options: ["10", "11", "12", "13"],
+				correct: 2,
+				explanation: "零件总数：100×15=1500个。实际每天生产：100×(1+20%)=120个。实际需要：1500÷120=12.5天，取整为12天。[citation:6]"
+			},
+			{
+				question: "某班级组织一次数学竞赛，共有20道题。答对一题得5分，答错一题扣3分，不答得0分。小明最终得了68分，他答对了多少道题？",
+				options: ["15", "16", "17", "18"],
+				correct: 1,
+				explanation: "设答对x道，答错y道，则5x-3y=68。验证得当y=4时，5x=68+12=80，x=16，符合条件。[citation:6]"
+			},
+			{
+				question: "下列关于生物常识的说法，错误的是：",
+				options: [
+					"细胞是生物体结构和功能的基本单位",
+					"绿色植物通过光合作用制造有机物", 
+					"病毒没有细胞结构，不能独立生活，不属于生物",
+					"DNA是主要的遗传物质"
+				],
+				correct: 2,
+				explanation: "病毒虽无细胞结构，但能繁殖等，属于生物。[citation:3]"
+			},
+			{
+				question: "下列关于能源的说法，正确的是：",
+				options: [
+					"太阳能是可再生能源",
+					"石油是一次能源", 
+					"以上都正确",
+					"以上都不正确"
+				],
+				correct: 2,
+				explanation: "太阳能可源源不断获取，是可再生能源；石油可直接从自然界获取，是一次能源，A、B选项都正确。[citation:3]"
+			},
+			{
+				question: "在我国，全国武装力量由（）领导并统一指挥。",
+				options: ["国务院", "中央军事委员会", "中华人民共和国主席", "国防部"],
+				correct: 1,
+				explanation: "在我国，中央军事委员会领导并统一指挥全国武装力量。[citation:4]"
+			},
+			{
+				question: "王刚驾驶车辆进入张羽的停车场，应工作人员赵成的要求留下车钥匙以便挪停车辆，赵成在挪车时发生刮擦并造成损失。请问刮擦损失由谁承担？（）",
+				options: ["王刚", "张羽", "赵成", "赵成和张羽"],
+				correct: 1,
+				explanation: "赵成是停车场工作人员，其挪车行为属于执行工作任务，造成的损失应由用人单位张羽承担。[citation:4]"
+			},
+			{
+				question: "下列紧急程度中，不属于电报标注的是（）。",
+				options: ["特提", "告急", "加急", "平急"],
+				correct: 1,
+				explanation: "电报的紧急程度通常标注为特提、特急、加急、平急。告急并不属于电报标注的紧急程度。[citation:4]"
+			},
+			{
+				question: "下列人员属于非法经营同类营业罪犯罪主体的是（）。",
+				options: [
+					"国有公司、企业的董事、经理",
+					"国有公司、企业、事业单位的工作人员", 
+					"国家机关工作人员",
+					"国家工作人员"
+				],
+				correct: 0,
+				explanation: "非法经营同类营业罪的犯罪主体明确限定为国有公司、企业的董事、经理。[citation:4]"
+			},
+			{
+				question: "有一个庆祝正月十五的节日,叫目瑙纵歌,目前世界上只有很少的一部分人知道这个节日。大多数中国人都过一个庆祝正月十五的节日,这个节日在中国家喻户晓。上述事实不能推出以下哪项结论?()",
+				options: [
+					"大多数中国人过的那个庆祝正月十五的节日不是目瑙纵歌",
+					"目瑙纵歌不是中国的节日", 
+					"并非所有有关正月十五的节日庆祝的人都很少",
+					"中国有的节日庆祝的人并不少"
+				],
+				correct: 1,
+				explanation: "'目瑙纵歌是不是中国的节日'从题意中无法推出。[citation:4]"
+			},
+			{
+				question: "文化遗产承载着一个民族的历史记忆，是连接过去与未来的精神桥梁。保护文化遗产，不仅是对历史的尊重，更是对未来的______。我们应该以高度的责任感和使命感，将这份珍贵的遗产传承下去，让子孙后代能够______到先辈们的智慧和创造力。依次填入划横线部分最恰当的一项是：",
+				options: [
+					"承诺 感受",
+					"期许 领略", 
+					"担当 体会",
+					"展望 触摸"
+				],
+				correct: 1,
+				explanation: "第一空，'期许'指期望，符合语境。第二空，'领略'有欣赏、领会的意思，'领略到先辈们的智慧和创造力'搭配恰当。[citation:6]"
+			},
+			{
+				question: "近年来，随着互联网技术的飞速发展，网络文学呈现出______的发展态势。各种题材的网络小说层出不穷，读者群体也日益庞大。然而，在网络文学繁荣的背后，也存在着一些问题，如内容低俗、抄袭严重等。我们需要对网络文学进行______的引导和规范，使其能够健康、有序地发展。依次填入划横线部分最恰当的一项是：",
+				options: [
+					"蓬勃 合理",
+					"迅猛 科学", 
+					"繁荣 有效",
+					"快速 正确"
+				],
+				correct: 2,
+				explanation: "第一空，'繁荣'能全面体现网络文学在数量、影响力等方面的良好发展态势。第二空，'有效'强调有效果，符合语境。[citation:6]"
+			},
+			{
+				question: "某大学举办了一场关于人工智能的讲座，讲座结束后，有四位同学对讲座内容进行了讨论。甲说：'我觉得人工智能在医疗领域的应用前景非常广阔。'乙说：'我认为人工智能在教育领域的作用更大。'丙说：'我不同意你们的观点，我觉得人工智能在交通领域的发展潜力最大。'丁说：'我觉得甲和乙说得都不对。'如果四个人中只有一个人的观点是正确的，那么以下哪项一定为真？",
+				options: [
+					"甲的观点正确",
+					"乙的观点正确", 
+					"丙的观点正确",
+					"丁的观点正确"
+				],
+				correct: 2,
+				explanation: "若丁正确，则甲和乙都错误，此时丙也错误，不符合只有一人正确；所以丁错误，即甲和乙至少有一个正确，又因为只有一人正确，所以丙正确，甲和乙错误。[citation:6]"
+			},
+			{
+				question: "2024年青海省某地区全年粮食种植面积120万公顷，比上年增加2万公顷。全年粮食产量600万吨，比上年增加20万吨。2024年该地区粮食种植面积的增长率约为：",
+				options: ["1.67%", "2.00%", "2.50%", "3.00%"],
+				correct: 0,
+				explanation: "增长率的计算公式为：增长率=增长量÷基期量×100%。增长量为2万公顷，基期量为120-2=118万公顷。增长率=2÷118×100%≈1.67%。[citation:6]"
+			},
+			{
+				question: "2024年该地区油料单位面积产量比上年：",
+				options: ["增加了", "减少了", "不变", "无法判断"],
+				correct: 0,
+				explanation: "2024年油料单位面积产量为50÷30≈1.67吨/公顷；2023年为45÷29≈1.55吨/公顷。1.67＞1.55，所以增加了。[citation:6]"
+			}
+		];
+        
+        // 初始化场景
+        function init() {
+            // 创建场景
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x87CEEB);
+            
+            // 创建相机
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 10, 15);
+            camera.lookAt(0, 0, 0);
+            
+            // 创建渲染器
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            document.getElementById('gameContainer').appendChild(renderer.domElement);
+            
+            // 添加光源
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(20, 30, 10);
+            directionalLight.castShadow = true;
+            scene.add(directionalLight);
+            
+            // 创建无限大地形
+            createWorld();
+            
+            // 创建赛车
+            createCar();
+            
+            // 创建星星
+            createStars();
+            
+            // 创建树木
+            createTrees();
+            
+            // 创建云朵
+            createClouds();
+            
+            // 添加事件监听器
+            window.addEventListener('resize', onWindowResize);
+            document.getElementById('startButton').addEventListener('click', startGame);
+            document.getElementById('restartButton').addEventListener('click', restartGame);
+            document.getElementById('submitAnswer').addEventListener('click', submitAnswer);
+            
+            // 添加键盘控制
+            setupKeyboardControls();
+            
+            // 添加移动端控制
+            setupMobileControls();
+            
+            // 开始动画循环
+            animate();
+        }
+        
+        // 创建无限大地形
+        function createWorld() {
+            // 创建地面
+            const groundGeometry = new THREE.PlaneGeometry(WORLD_SIZE, WORLD_SIZE, 20, 20);
+            const groundMaterial = new THREE.MeshLambertMaterial({ 
+                color: 0x90EE90
+            });
+            const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+            ground.rotation.x = -Math.PI / 2;
+            ground.receiveShadow = true;
+            scene.add(ground);
+            
+            // 添加一些小山丘
+            for (let i = 0; i < 50; i++) {
+                const hillGeometry = new THREE.SphereGeometry(Math.random() * 5 + 2, 8, 8);
+                const hillMaterial = new THREE.MeshLambertMaterial({ color: 0x7CFC00 });
+                const hill = new THREE.Mesh(hillGeometry, hillMaterial);
+                
+                const x = (Math.random() - 0.5) * WORLD_SIZE;
+                const z = (Math.random() - 0.5) * WORLD_SIZE;
+                
+                hill.position.set(x, 2, z);
+                hill.castShadow = true;
+                scene.add(hill);
+            }
+        }
+        
+        // 创建赛车
+        function createCar() {
+            const carGroup = new THREE.Group();
+            
+            // 车身
+            const bodyGeometry = new THREE.BoxGeometry(2, 1, 3);
+            const bodyMaterial = new THREE.MeshLambertMaterial({ color: 0xFF4500 });
+            const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+            body.castShadow = true;
+            carGroup.add(body);
+            
+            // 车顶
+            const roofGeometry = new THREE.BoxGeometry(1.5, 0.8, 1.5);
+            const roofMaterial = new THREE.MeshLambertMaterial({ color: 0xFF6347 });
+            const roof = new THREE.Mesh(roofGeometry, roofMaterial);
+            roof.position.y = 0.9;
+            roof.castShadow = true;
+            carGroup.add(roof);
+            
+            // 车轮
+            const wheelGeometry = new THREE.CylinderGeometry(0.4, 0.4, 0.3, 8);
+            const wheelMaterial = new THREE.MeshLambertMaterial({ color: 0x222222 });
+            
+            const wheelPositions = [
+                [-0.8, -0.5, 1],
+                [0.8, -0.5, 1],
+                [-0.8, -0.5, -1],
+                [0.8, -0.5, -1]
+            ];
+            
+            wheelPositions.forEach(pos => {
+                const wheel = new THREE.Mesh(wheelGeometry, wheelMaterial);
+                wheel.rotation.z = Math.PI / 2;
+                wheel.position.set(pos[0], pos[1], pos[2]);
+                wheel.castShadow = true;
+                carGroup.add(wheel);
+            });
+            
+            // 车窗
+            const windowGeometry = new THREE.PlaneGeometry(1.2, 0.6);
+            const windowMaterial = new THREE.MeshLambertMaterial({ 
+                color: 0x87CEEB, 
+                transparent: true, 
+                opacity: 0.7 
+            });
+            const windowMesh = new THREE.Mesh(windowGeometry, windowMaterial);
+            windowMesh.position.set(0, 0.9, 0.1);
+            windowMesh.rotation.x = Math.PI / 2;
+            carGroup.add(windowMesh);
+            
+            carGroup.position.set(0, 1, 0);
+            scene.add(carGroup);
+            car = carGroup;
+        }
+        
+        // 创建星星
+        function createStars() {
+            const starGeometry = new THREE.SphereGeometry(0.3, 8, 8);
+            const starMaterial = new THREE.MeshLambertMaterial({ color: 0xFFD700 });
+            
+            for (let i = 0; i < 50; i++) {
+                const star = new THREE.Mesh(starGeometry, starMaterial);
+                
+                // 随机位置在整个世界中
+                const x = (Math.random() - 0.5) * WORLD_SIZE;
+                const z = (Math.random() - 0.5) * WORLD_SIZE;
+                
+                star.position.set(x, 0.5, z);
+                star.castShadow = true;
+                
+                scene.add(star);
+                stars.push(star);
+            }
+        }
+        
+        // 创建树木
+        function createTrees() {
+            const trunkGeometry = new THREE.CylinderGeometry(0.2, 0.3, 2, 8);
+            const trunkMaterial = new THREE.MeshLambertMaterial({ color: 0x8B4513 });
+            
+            const leavesGeometry = new THREE.SphereGeometry(1.2, 8, 8);
+            const leavesMaterial = new THREE.MeshLambertMaterial({ color: 0x228B22 });
+            
+            for (let i = 0; i < 100; i++) {
+                const treeGroup = new THREE.Group();
+                
+                const trunk = new THREE.Mesh(trunkGeometry, trunkMaterial);
+                trunk.position.y = 1;
+                trunk.castShadow = true;
+                treeGroup.add(trunk);
+                
+                const leaves = new THREE.Mesh(leavesGeometry, leavesMaterial);
+                leaves.position.y = 2.5;
+                leaves.castShadow = true;
+                treeGroup.add(leaves);
+                
+                // 随机位置在整个世界中
+                const x = (Math.random() - 0.5) * WORLD_SIZE;
+                const z = (Math.random() - 0.5) * WORLD_SIZE;
+                
+                treeGroup.position.set(x, 0, z);
+                scene.add(treeGroup);
+                trees.push(treeGroup);
+            }
+        }
+        
+        // 创建云朵
+        function createClouds() {
+            const cloudGeometry = new THREE.SphereGeometry(1, 8, 8);
+            const cloudMaterial = new THREE.MeshLambertMaterial({ color: 0xFFFFFF });
+            
+            for (let i = 0; i < 30; i++) {
+                const cloudGroup = new THREE.Group();
+                
+                // 云朵由多个球体组成
+                for (let j = 0; j < 5; j++) {
+                    const cloud = new THREE.Mesh(cloudGeometry, cloudMaterial);
+                    cloud.position.set(
+                        (Math.random() - 0.5) * 3,
+                        (Math.random() - 0.5) * 1,
+                        (Math.random() - 0.5) * 2
+                    );
+                    cloudGroup.add(cloud);
+                }
+                
+                const x = (Math.random() - 0.5) * WORLD_SIZE;
+                const y = 10 + Math.random() * 10;
+                const z = (Math.random() - 0.5) * WORLD_SIZE;
+                
+                cloudGroup.position.set(x, y, z);
+                scene.add(cloudGroup);
+                clouds.push(cloudGroup);
+            }
+        }
+        
+        // 设置键盘控制
+        function setupKeyboardControls() {
+            window.addEventListener('keydown', (e) => {
+                switch(e.key) {
+                    case 'ArrowUp':
+                    case 'w':
+                    case 'W':
+                        carState.forward = true;
+                        break;
+                    case 'ArrowDown':
+                    case 's':
+                    case 'S':
+                        carState.backward = true;
+                        break;
+                    case 'ArrowLeft':
+                    case 'a':
+                    case 'A':
+                        carState.left = true;
+                        break;
+                    case 'ArrowRight':
+                    case 'd':
+                    case 'D':
+                        carState.right = true;
+                        break;
+                    case ' ':
+                        carState.boost = true;
+                        break;
+                }
+            });
+            
+            window.addEventListener('keyup', (e) => {
+                switch(e.key) {
+                    case 'ArrowUp':
+                    case 'w':
+                    case 'W':
+                        carState.forward = false;
+                        break;
+                    case 'ArrowDown':
+                    case 's':
+                    case 'S':
+                        carState.backward = false;
+                        break;
+                    case 'ArrowLeft':
+                    case 'a':
+                    case 'A':
+                        carState.left = false;
+                        break;
+                    case 'ArrowRight':
+                    case 'd':
+                    case 'D':
+                        carState.right = false;
+                        break;
+                    case ' ':
+                        carState.boost = false;
+                        break;
+                }
+            });
+        }
+        
+        // 设置移动端控制
+        function setupMobileControls() {
+            const forwardBtn = document.getElementById('forwardBtn');
+            const backBtn = document.getElementById('backBtn');
+            const leftBtn = document.getElementById('leftBtn');
+            const rightBtn = document.getElementById('rightBtn');
+            
+            // 前进按钮
+            forwardBtn.addEventListener('touchstart', () => carState.forward = true);
+            forwardBtn.addEventListener('touchend', () => carState.forward = false);
+            
+            // 后退按钮
+            backBtn.addEventListener('touchstart', () => carState.backward = true);
+            backBtn.addEventListener('touchend', () => carState.backward = false);
+            
+            // 左转按钮
+            leftBtn.addEventListener('touchstart', () => carState.left = true);
+            leftBtn.addEventListener('touchend', () => carState.left = false);
+            
+            // 右转按钮
+            rightBtn.addEventListener('touchstart', () => carState.right = true);
+            rightBtn.addEventListener('touchend', () => carState.right = false);
+        }
+        
+        // 开始游戏
+        function startGame() {
+            document.getElementById('startScreen').style.display = 'none';
+            gameStarted = true;
+            gameOver = false;
+        }
+        
+        // 结束游戏
+        function endGame() {
+            gameOver = true;
+            document.getElementById('finalScore').textContent = `你的得分: ${score}`;
+            document.getElementById('gameOverScreen').style.display = 'flex';
+        }
+        
+        // 重新开始游戏
+        function restartGame() {
+            document.getElementById('gameOverScreen').style.display = 'none';
+            score = 0;
+            starsCollected = 0;
+            level = 1;
+            timeLeft = 60;
+            document.getElementById('score').textContent = `收集星星: ${score}`;
+            document.getElementById('level').textContent = `等级: ${level}`;
+            
+            // 重置星星位置
+            stars.forEach(star => {
+                const x = (Math.random() - 0.5) * WORLD_SIZE;
+                const z = (Math.random() - 0.5) * WORLD_SIZE;
+                star.position.set(x, 0.5, z);
+            });
+            
+            // 重置赛车位置
+            car.position.set(0, 1, 0);
+            car.rotation.y = 0;
+            
+            startGame();
+        }
+        
+        // 显示问题弹窗
+        function showQuestion() {
+            // 随机选择一个问题
+            const randomIndex = Math.floor(Math.random() * questionBank.length);
+            currentQuestion = questionBank[randomIndex];
+            
+            // 显示问题
+            document.getElementById('questionText').textContent = currentQuestion.question;
+            
+            // 显示选项
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            currentQuestion.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.dataset.index = index;
+                
+                optionElement.addEventListener('click', () => {
+                    // 移除之前的选择
+                    document.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // 设置当前选择
+                    optionElement.classList.add('selected');
+                    selectedOption = index;
+                });
+                
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // 显示弹窗
+            document.getElementById('questionModal').style.display = 'flex';
+        }
+        
+        // 提交答案
+		function submitAnswer() {
+			if (selectedOption === null) {
+				alert('请选择一个答案！');
+				return;
+			}
+			
+			// 检查答案
+			const isCorrect = selectedOption === currentQuestion.correct;
+			
+			// 根据答案计算得分
+			const pointsEarned = isCorrect ? 2 : 1;
+			score += pointsEarned;
+			starsCollected += pointsEarned;
+			
+			// 更新UI
+			document.getElementById('score').textContent = `收集星星: ${score}`;
+			
+			// 检查是否升级
+			checkLevelUp();
+			
+			// 隐藏弹窗
+			document.getElementById('questionModal').style.display = 'none';
+			
+			// 显示自定义结果弹窗
+			showResultModal(isCorrect);
+			selectedOption = null;
+		}
+
+		// 显示结果弹窗
+		function showResultModal(isCorrect) {
+			// 创建结果弹窗
+			const resultModal = document.createElement('div');
+			resultModal.id = 'resultModal';
+			resultModal.style.cssText = `
+				position: absolute;
+				top: 50%;
+				left: 50%;
+				transform: translate(-50%, -50%);
+				width: 500px;
+				background: white;
+				border-radius: 15px;
+				padding: 30px;
+				box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+				z-index: 300;
+				display: flex;
+				flex-direction: column;
+				gap: 20px;
+			`;
+			
+			// 构建结果内容
+			let resultHTML = '';
+			if (isCorrect) {
+				resultHTML = `
+					<div style="text-align: center; color: #4CAF50;">
+						<h3 style="font-size: 24px; margin-bottom: 15px;">🎉 回答正确！</h3>
+						<p style="font-size: 18px; margin-bottom: 10px;">获得双倍星星！</p>
+					</div>
+				`;
+			} else {
+				resultHTML = `
+					<div style="text-align: center; color: #F44336;">
+						<h3 style="font-size: 24px; margin-bottom: 15px;">❌ 回答错误</h3>
+						<p style="font-size: 18px; margin-bottom: 10px;">获得一颗星星</p>
+					</div>
+					<div style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
+						<p style="margin-bottom: 10px;"><strong>正确答案：</strong>${currentQuestion.options[currentQuestion.correct]}</p>
+				`;
+			}
+			
+			// 添加解析（如果有）
+			if (currentQuestion.explanation) {
+				resultHTML += `
+					<div style="background: #e8f5e8; padding: 15px; border-radius: 8px; margin-top: 10px;">
+						<p style="margin: 0;"><strong>解析：</strong>${currentQuestion.explanation}</p>
+					</div>
+				`;
+			}
+			
+			// 添加确认按钮
+			resultHTML += `
+				<button id="closeResult" style="
+					padding: 12px 20px;
+					background: #2196F3;
+					color: white;
+					border: none;
+					border-radius: 8px;
+					font-size: 16px;
+					cursor: pointer;
+					margin-top: 15px;
+				">继续游戏</button>
+			`;
+			
+			resultModal.innerHTML = resultHTML;
+			document.getElementById('gameContainer').appendChild(resultModal);
+			
+			// 添加关闭事件
+			document.getElementById('closeResult').addEventListener('click', () => {
+				document.getElementById('gameContainer').removeChild(resultModal);
+			});
+		}
+        
+        // 检查是否升级
+        function checkLevelUp() {
+            const newLevel = Math.floor(starsCollected / 5) + 1;
+            
+            if (newLevel > level) {
+                level = newLevel;
+                document.getElementById('level').textContent = `等级: ${level}`;
+                
+                // 显示升级特效
+                const levelUpEffect = document.getElementById('levelUpEffect');
+                levelUpEffect.style.display = 'block';
+                
+                setTimeout(() => {
+                    levelUpEffect.style.display = 'none';
+                }, 2000);
+            }
+        }
+        
+        // 窗口大小调整
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+        
+        // 动画循环
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            const delta = clock.getDelta();
+            
+            if (gameStarted && !gameOver) {
+                // 处理用户输入
+                handleCarMovement(delta);
+                
+                // 检查星星碰撞
+                checkStarCollisions();
+                
+                // 更新相机位置（跟随赛车）
+                updateCamera();
+                
+                // 更新坐标显示
+                updateCoordinates();
+                
+                // 更新小地图
+                updateMiniMap();
+            }
+            
+            renderer.render(scene, camera);
+        }
+        
+        // 处理赛车移动
+        function handleCarMovement(delta) {
+            const baseSpeed = 15;
+            const turnSpeed = 2;
+            let speed = baseSpeed;
+            
+            // 加速
+            if (carState.boost) {
+                speed *= 2;
+            }
+            
+            // 前进/后退
+            if (carState.forward) {
+                car.translateZ(-speed * delta);
+            }
+            
+            if (carState.backward) {
+                car.translateZ(speed * delta);
+            }
+            
+            // 转向
+            if (carState.left) {
+                car.rotation.y += turnSpeed * delta;
+            }
+            
+            if (carState.right) {
+                car.rotation.y -= turnSpeed * delta;
+            }
+            
+            // 确保赛车在地面上
+            car.position.y = 1;
+            
+            // 检查边界，实现无限世界
+            if (car.position.x > WORLD_SIZE/2) car.position.x = -WORLD_SIZE/2;
+            if (car.position.x < -WORLD_SIZE/2) car.position.x = WORLD_SIZE/2;
+            if (car.position.z > WORLD_SIZE/2) car.position.z = -WORLD_SIZE/2;
+            if (car.position.z < -WORLD_SIZE/2) car.position.z = WORLD_SIZE/2;
+        }
+        
+        // 更新相机位置
+        function updateCamera() {
+            // 第三人称视角
+            const cameraOffset = new THREE.Vector3(0, 5, 10);
+            cameraOffset.applyQuaternion(car.quaternion);
+            camera.position.copy(car.position).add(cameraOffset);
+            camera.lookAt(car.position.x, car.position.y + 2, car.position.z);
+        }
+        
+        // 更新坐标显示
+        function updateCoordinates() {
+            document.getElementById('coordinates').textContent = 
+                `位置: (${Math.round(car.position.x)}, ${Math.round(car.position.z)})`;
+        }
+        
+        // 更新小地图
+        function updateMiniMap() {
+            const miniMap = document.getElementById('miniMap');
+            const ctx = miniMap.getContext('2d');
+            
+            // 清除小地图
+            ctx.clearRect(0, 0, miniMap.width, miniMap.height);
+            
+            // 绘制背景
+            ctx.fillStyle = 'rgba(0, 100, 0, 0.7)';
+            ctx.fillRect(0, 0, miniMap.width, miniMap.height);
+            
+            // 绘制星星
+            ctx.fillStyle = 'gold';
+            stars.forEach(star => {
+                const x = (star.position.x / WORLD_SIZE) * miniMap.width + miniMap.width/2;
+                const y = (star.position.z / WORLD_SIZE) * miniMap.height + miniMap.height/2;
+                ctx.fillRect(x-2, y-2, 4, 4);
+            });
+            
+            // 绘制赛车
+            ctx.fillStyle = 'red';
+            const carX = (car.position.x / WORLD_SIZE) * miniMap.width + miniMap.width/2;
+            const carY = (car.position.z / WORLD_SIZE) * miniMap.height + miniMap.height/2;
+            ctx.save();
+            ctx.translate(carX, carY);
+            ctx.rotate(-car.rotation.y);
+            ctx.fillRect(-3, -5, 6, 10);
+            ctx.restore();
+        }
+        
+        // 检查星星碰撞
+        function checkStarCollisions() {
+            const carBox = new THREE.Box3().setFromObject(car);
+            
+            for (let i = 0; i < stars.length; i++) {
+                const star = stars[i];
+                const starBox = new THREE.Box3().setFromObject(star);
+                
+                if (carBox.intersectsBox(starBox)) {
+                    // 显示问题弹窗
+                    showQuestion();
+                    
+                    // 重新放置星星
+                    const x = (Math.random() - 0.5) * WORLD_SIZE;
+                    const z = (Math.random() - 0.5) * WORLD_SIZE;
+                    star.position.set(x, 0.5, z);
+                    
+                    break; // 一次只处理一个星星
+                }
+            }
+        }
+        
+        // 初始化游戏
+        init();
+    </script>
+</body>
+</html>
